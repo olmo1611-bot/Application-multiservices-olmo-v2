@@ -548,7 +548,29 @@
 
       afficherServices(window.servicesOLMO);
     })();
+  </script>  <style>
+    .btn-livraison-flash { margin-top: 12px; background: #fff; color: var(--sombre); border: none; padding: 10px 14px; border-radius: 10px; font-weight: 800; font-size: 0.88rem; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+  </style>
+
+  <script>
+    (function ajouterBoutonLivraisonFlash() {
+      const banniere = document.querySelector(".banniere");
+      if (!banniere || document.getElementById("btnLivraisonFlash")) return;
+
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.id = "btnLivraisonFlash";
+      btn.className = "btn-livraison-flash";
+      btn.textContent = "🚚 Livraison Express en 1 clic";
+      btn.onclick = () => {
+        if (typeof choisirService === "function") {
+          choisirService("Livraison Express");
+        }
+      };
+      banniere.appendChild(btn);
+    })();
   </script>
+    
   
   
   
