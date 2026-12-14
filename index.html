@@ -22,5 +22,34 @@
     body { background: var(--fond); color: var(--texte); padding-bottom: 85px; }
   </style>
 </head>
-<body>
+<body>  <style>
+    .entete { background: var(--carte); padding: 16px; border-bottom: 1px solid var(--bordure); position: sticky; top: 0; z-index: 10; }
+    .barre-haut { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+    .marque { display: flex; align-items: center; gap: 10px; }
+    .nom-olmo { font-size: 1.4rem; font-weight: 800; letter-spacing: 0.14em; color: var(--sombre); }
+    .ville-badge { background: #F1F5F9; padding: 6px 12px; border-radius: 999px; font-size: 0.8rem; font-weight: 700; }
+    .champ-recherche { width: 100%; padding: 12px 14px; border: 1.5px solid var(--bordure); border-radius: 12px; font-size: 0.95rem; background: #F8FAFC; }
+  </style>
+
+  <header class="entete">
+    <div class="barre-haut">
+      <div class="marque">
+        <svg width="34" height="34" viewBox="0 0 100 100" fill="none">
+          <defs>
+            <linearGradient id="olmoGrad" x1="15" y1="15" x2="85" y2="85">
+              <stop offset="0%" stop-color="#7C3AED"/>
+              <stop offset="55%" stop-color="#EC1C5A"/>
+              <stop offset="100%" stop-color="#FF7A00"/>
+            </linearGradient>
+          </defs>
+          <path d="M58 22C52 19 44 19 37 21C22 25 14 39 16 56C18 74 32 85 50 85C68 85 81 73 82 55C82.5 46 80 38 75 32L63 37C67 42 68 48 68 55C67 66 59 72 49 72C38 72 31 65 30 54C29 42 35 34 45 32C49 31 53 32 56 33L58 22Z" fill="url(#olmoGrad)"/>
+          <path d="M60 30C62 18 73 12 85 13C84 25 75 32 60 30Z" fill="#EC1C5A"/>
+        </svg>
+        <span class="nom-olmo">OLMO</span>
+      </div>
+      <span class="ville-badge">📍 Disponible</span>
+    </div>
+    <input type="text" id="rechercheService" class="champ-recherche" placeholder="Rechercher un service (livraison, ménage, plombier...)" />
+  </header>
+  
   
