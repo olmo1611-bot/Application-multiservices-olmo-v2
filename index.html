@@ -366,7 +366,98 @@
         actions.parentNode.appendChild(blocContact);
       });
     };
-  </script>
+  </script>  <style>
+    .zone-profil { display: none; max-width: 680px; margin: 0 auto; padding: 16px; }
+    .zone-profil.visible { display: block; }
+    .carte-profil { background: #fff; border: 1px solid var(--bordure); border-radius: 16px; padding: 16px; margin-bottom: 14px; }
+    .resume-stats { display: flex; justify-content: space-between; background: #F8FAFC; border: 1px solid var(--bordure); border-radius: 12px; padding: 12px; margin-bottom: 12px; font-size: 0.88rem; }
+  </style>
+
+  <section class="zone-profil" id="zoneProfil">
+    <h2 style="font-size:1.1rem; margin-bottom:12px; color:var(--sombre);">Mon espace OLMO</h2>
+
+    <div class="carte-profil">
+      <div class="resume-stats">
+        <span>Total demandes : <strong id="statTotalCmd">0</strong></span>
+        <span>Statut : <strong style="color:var(--rose);">Actif</strong></span>
+      </div>
+      <div class="champ-groupe">
+        <label>Nom enregistré</label>
+        <input type="text" id="profilNom" placeholder="Votre nom complet" />
+      </div>
+      <div class="champ-groupe">
+        <label>Téléphone enregistré</label>
+        <input type="tel" id="profilTel" placeholder="Ex. +241 07 00 00 00" />
+      </div>
+      <button type="button" class="btn-valider" onclick="sauvegarderProfil()">Enregistrer mon profil</button>
+    </div>
+
+    <div class="carte-profil">
+      <h3 style="font-size:1rem; margin-bottom:6px; color:var(--sombre);">Aperçu Mode Prestataire / Livreur</h3>
+      <p style="font-size:0.82rem; color:var(--gris); margin-bottom:10px;">Accédez rapidement à la file des demandes pour accepter et faire avancer les prestations.</p>
+      <button type="button" class="btn-petit" style="width:100%; padding:11px;" onclick="ouvrirOnglet('commandes')">Voir la file des demandes 📋</button>
+    </div>
+  </section>
+
+  <script>
+    const CLE_PROFIL = "olmo_profil_v1";
+
+    function chargerProfil() {
+      try {
+        const p = JSON.parse(localStorage.getItem(CLE_PROFIL)) || {};
+        const nomInput = document.getElementById("profilNom");
+        const telInput = document.getElementById("profilTel");
+        if (nomInput && p.nom) nomInput.value = p.nom;
+        if (telInput && p.tel) telInput.value = p.tel;
+      } catch {}
+      const statEl = document.getElementById("statTotalCmd");
+      if (statEl && typeof lireCommandes === "function") {
+        statEl.textContent = lireCommandes().length;
+      }
+    }
+
+    function sauvegarderProfil() {
+      const nom = document.getElementById("profilNom").value.trim();
+      const tel = document.getElementById("profilTel").value.trim();
+      localStorage.setItem(CLE_PROFIL, JSON.stringify({ nom, tel }));
+      alert("Profil enregistré !");
+    }
+
+    const ouvrirServiceAvecProfil = choisirService;
+    choisirService = function(nomService) {
+      ouvrirServiceAvecProfil(nomService);
+      try {
+        const p = JSON.parse(localStorage.getItem(CLE_PROFIL)) || {};
+        const nomChamp = document.getElementById("cmdNom");
+        const telChamp = document.getElementById("cmdTel");
+        if (nomChamp && !nomChamp.value && p.nom) nomChamp.value = p.nom;
+        if (telChamp && !telChamp.value && p.tel) telChamp.value = p.tel;
+      } catch {}
+    };
+
+    const navAvantProfil = ouvrirOnglet;
+    ouvrirOnglet = function(nom) {
+      const zoneProfil = document.getElementById("zoneProfil");
+      const mainEl = document.querySelector("main.conteneur");
+      const cmdZone = document.getElementById("zoneCommandes");
+
+      if (nom === "profil") {
+        document.querySelectorAll(".onglet-btn").forEach(b => b.classList.remove("actif"));
+        document.getElementById("tabProfil").classList.add("actif");
+        if (mainEl) mainEl.style.display = "none";
+        if (cmdZone) cmdZone.classList.remove("visible");
+        if (zoneProfil) {
+          zoneProfil.classList.add("visible");
+          chargerProfil();
+        }
+        return;
+      }
+
+      if (zoneProfil) zoneProfil.classList.remove("visible");
+      navAvantProfil(nom);
+    };
+        </script>
+  
   
   
   
