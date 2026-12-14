@@ -104,7 +104,46 @@
     });
 
     afficherServices(servicesOLMO);
-            </script>
+            </script>  <style>
+    .barre-bas { position: fixed; bottom: 0; left: 0; right: 0; background: #fff; border-top: 1px solid var(--bordure); display: flex; justify-content: space-around; padding: 10px 0 14px; z-index: 20; }
+    .onglet-btn { background: none; border: none; display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 0.78rem; font-weight: 700; color: var(--gris); cursor: pointer; position: relative; }
+    .onglet-btn.actif { color: var(--rose); }
+    .onglet-icone { font-size: 1.25rem; }
+    .badge-notif { position: absolute; top: -4px; right: -8px; background: var(--rose); color: #fff; font-size: 0.65rem; padding: 2px 6px; border-radius: 999px; display: none; }
+  </style>
+
+  <nav class="barre-bas">
+    <button class="onglet-btn actif" id="tabAccueil" onclick="ouvrirOnglet('accueil')">
+      <span class="onglet-icone">🏠</span>
+      <span>Accueil</span>
+    </button>
+    <button class="onglet-btn" id="tabCommandes" onclick="ouvrirOnglet('commandes')">
+      <span class="onglet-icone">📋</span>
+      <span class="badge-notif" id="compteurCmd">0</span>
+      <span>Commandes</span>
+    </button>
+    <button class="onglet-btn" id="tabProfil" onclick="ouvrirOnglet('profil')">
+      <span class="onglet-icone">👤</span>
+      <span>Profil</span>
+    </button>
+  </nav>
+
+  <script>
+    function ouvrirOnglet(nom) {
+      document.querySelectorAll(".onglet-btn").forEach(b => b.classList.remove("actif"));
+      if (nom === "accueil") {
+        document.getElementById("tabAccueil").classList.add("actif");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      } else if (nom === "commandes") {
+        document.getElementById("tabCommandes").classList.add("actif");
+        alert("L'écran de suivi des commandes arrive juste après dans le Bloc 2C !");
+      } else if (nom === "profil") {
+        document.getElementById("tabProfil").classList.add("actif");
+        alert("L'espace Client & Prestataire arrive en Phase 4 !");
+      }
+    }
+  </script>
+  
   
   
   
