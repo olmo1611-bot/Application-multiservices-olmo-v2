@@ -331,7 +331,43 @@
       if (mainEl) mainEl.style.display = "block";
       ancienOuvrirOnglet(nom);
     };
+  </script>  <style>
+    .btn-wa { background: #DCFCE7; color: #15803D; border-color: #BBF7D0; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; }
+    .btn-tel { background: #EFF6FF; color: #1D4ED8; border-color: #BFDBFE; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; }
+  </style>
+
+  <script>
+    function nettoyerTel(tel) {
+      return (tel || "").replace(/[^\d]/g, "");
+    }
+
+    const ancienAfficherCommandes = afficherListeCommandes;
+    afficherListeCommandes = function() {
+      ancienAfficherCommandes();
+      const commandes = lireCommandes();
+      const cartes = document.querySelectorAll("#listeCommandes .carte-cmd");
+
+      cartes.forEach((carte, i) => {
+        const cmd = commandes[i];
+        const actions = carte.querySelector(".cmd-actions");
+        if (!cmd || !actions || actions.querySelector(".liens-contact")) return;
+
+        const numPropre = nettoyerTel(cmd.tel);
+        if (!numPropre) return;
+
+        const texteWa = encodeURIComponent(`Bonjour ${cmd.nom}, concernant votre demande OLMO #${cmd.id} (${cmd.service}).`);
+        const blocContact = document.createElement("div");
+        blocContact.className = "cmd-actions liens-contact";
+        blocContact.style.marginTop = "8px";
+        blocContact.innerHTML = `
+          <a class="btn-petit btn-wa" href="https://wa.me/${numPropre}?text=${texteWa}" target="_blank" rel="noopener">WhatsApp 💬</a>
+          <a class="btn-petit btn-tel" href="tel:+${numPropre}">Appeler 📞</a>
+        `;
+        actions.parentNode.appendChild(blocContact);
+      });
+    };
   </script>
+  
   
   
   
