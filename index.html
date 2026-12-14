@@ -609,7 +609,44 @@
         alert("Lien copié : " + url);
       }
     }
+  </script>  <script>
+    function noterCommande(id, note) {
+      const liste = lireCommandes();
+      const idx = liste.findIndex(c => c.id === id);
+      if (idx === -1) return;
+      liste[idx].note = note;
+      localStorage.setItem(CLE_CMD, JSON.stringify(liste));
+      afficherListeCommandes();
+    }
+
+    const renduCommandesAvantNote = afficherListeCommandes;
+    afficherListeCommandes = function() {
+      renduCommandesAvantNote();
+      const commandes = lireCommandes();
+      const cartes = document.querySelectorAll("#listeCommandes .carte-cmd");
+
+      cartes.forEach((carte, i) => {
+        const cmd = commandes[i];
+        if (!cmd || cmd.statut !== "Terminée" || carte.querySelector(".bloc-notation")) return;
+
+        const zoneNote = document.createElement("div");
+        zoneNote.className = "bloc-notation";
+        zoneNote.style.marginTop = "8px";
+        zoneNote.style.fontSize = "0.82rem";
+
+        const noteActuelle = cmd.note || 0;
+        let boutons = "";
+        for (let n = 1; n <= 5; n++) {
+          const actif = n <= noteActuelle;
+          boutons += `<button type="button" onclick="noterCommande('${cmd.id}', ${n})" style="border:none;background:none;font-size:1.15rem;cursor:pointer;opacity:${actif ? "1" : "0.35"};">${actif ? "⭐" : "☆"}</button>`;
+        }
+
+        zoneNote.innerHTML = `<span style="font-weight:700;color:var(--sombre);">Note :</span> ${boutons}`;
+        carte.appendChild(zoneNote);
+      });
+    };
   </script>
+  
   
     
   
