@@ -68,7 +68,44 @@
       <p>Tous vos services du quotidien réunis dans une seule application.</p>
     </section>
     <div class="grille-services" id="grilleServices"></div>
-            </main>
+            </main>  <script>
+    const servicesOLMO = [
+      { id: "livraison", nom: "Livraison Express", icone: "🚚", desc: "Colis et courses rapides en ville" },
+      { id: "repas", nom: "Repas & Courses", icone: "🍲", desc: "Plats chauds et marché livrés chez vous" },
+      { id: "menage", nom: "Ménage & Entretien", icone: "🧹", desc: "Maison, appartement et bureau" },
+      { id: "plomberie", nom: "Plomberie", icone: "🔧", desc: "Fuites et dépannages rapides" },
+      { id: "electricite", nom: "Électricité", icone: "⚡", desc: "Pannes, prises et éclairage" },
+      { id: "transport", nom: "Course & VTC", icone: "🚗", desc: "Déplacements sécurisés en ville" }
+    ];
+
+    const grille = document.getElementById("grilleServices");
+    const champRecherche = document.getElementById("rechercheService");
+
+    function afficherServices(liste) {
+      grille.innerHTML = liste.map(s => `
+        <div class="carte-service" onclick="choisirService('${s.nom}')">
+          <span class="icone">${s.icone}</span>
+          <div class="titre">${s.nom}</div>
+          <div class="desc">${s.desc}</div>
+        </div>
+      `).join("");
+    }
+
+    function choisirService(nomService) {
+      alert("Service choisi : " + nomService + " (Prochain bloc : formulaire de commande)");
+    }
+
+    champRecherche.addEventListener("input", (e) => {
+      const mot = e.target.value.toLowerCase().trim();
+      const resultat = servicesOLMO.filter(s =>
+        s.nom.toLowerCase().includes(mot) || s.desc.toLowerCase().includes(mot)
+      );
+      afficherServices(resultat);
+    });
+
+    afficherServices(servicesOLMO);
+            </script>
+  
   
   
   
