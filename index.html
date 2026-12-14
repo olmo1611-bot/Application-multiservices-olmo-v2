@@ -569,7 +569,48 @@
       };
       banniere.appendChild(btn);
     })();
+  </script>  <script>
+    (function ajouterInstallationEtPartage() {
+      const zoneProfil = document.getElementById("zoneProfil");
+      if (!zoneProfil || document.getElementById("carteInstallOlmo")) return;
+
+      const carte = document.createElement("div");
+      carte.className = "carte-profil";
+      carte.id = "carteInstallOlmo";
+      carte.innerHTML = `
+        <h3 style="font-size:1rem; margin-bottom:6px; color:var(--sombre);">Installer & Partager OLMO</h3>
+        <p style="font-size:0.82rem; color:var(--gris); margin-bottom:10px;">Utilisez OLMO comme une vraie application sur votre écran d'accueil ou partagez le lien.</p>
+        <div style="display:flex; gap:8px;">
+          <button type="button" class="btn-petit" style="padding:10px;" onclick="afficherAideInstall()">📲 Installer l'app</button>
+          <button type="button" class="btn-petit" style="padding:10px; background:var(--sombre); color:#fff; border-color:var(--sombre);" onclick="partagerOlmo()">🔗 Partager</button>
+        </div>
+      `;
+      zoneProfil.appendChild(carte);
+    })();
+
+    function afficherAideInstall() {
+      alert(
+        "📲 Installer OLMO sur votre téléphone :\n\n" +
+        "• Sur Android (Chrome) : appuyez sur les 3 points (⋮) en haut à droite puis sur « Ajouter à l'écran d'accueil ».\n\n" +
+        "• Sur iPhone (Safari) : appuyez sur l'icône Partager (carré avec flèche vers le haut) en bas puis sur « Sur l'écran d'accueil »."
+      );
+    }
+
+    function partagerOlmo() {
+      const url = window.location.href;
+      if (navigator.share) {
+        navigator.share({
+          title: "OLMO — Tous vos services en un clic",
+          text: "Découvre OLMO, l'application multiservices (livraison, dépannage, maison, transport) :",
+          url: url
+        }).catch(() => {});
+      } else {
+        navigator.clipboard?.writeText(url);
+        alert("Lien copié : " + url);
+      }
+    }
   </script>
+  
     
   
   
