@@ -456,7 +456,62 @@
       if (zoneProfil) zoneProfil.classList.remove("visible");
       navAvantProfil(nom);
     };
-        </script>
+        </script>  <style>
+    .barre-categories { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 14px; }
+    .puce-cat { border: 1px solid var(--bordure); background: #fff; color: var(--texte); padding: 7px 14px; border-radius: 999px; font-size: 0.82rem; font-weight: 700; white-space: nowrap; cursor: pointer; }
+    .puce-cat.active { background: var(--sombre); color: #fff; border-color: var(--sombre); }
+  </style>
+
+  <script>
+    (function ajouterFiltresCategories() {
+      const grilleEl = document.getElementById("grilleServices");
+      if (!grilleEl || !Array.isArray(window.servicesOLMO)) return;
+
+      const categories = ["Tout", "Livraison", "Maison", "Dépannage"];
+      let catActive = "Tout";
+
+      const barre = document.createElement("div");
+      barre.className = "barre-categories";
+      barre.id = "barreCategoriesOlmo";
+
+      categories.forEach(cat => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "puce-cat" + (cat === "Tout" ? " active" : "");
+        btn.textContent = cat;
+        btn.onclick = () => {
+          catActive = cat;
+          barre.querySelectorAll(".puce-cat").forEach(b => b.classList.toggle("active", b.textContent === cat));
+          filtrerEtAfficher();
+        };
+        barre.appendChild(btn);
+      });
+
+      grilleEl.parentNode.insertBefore(barre, grilleEl);
+
+      function getCatService(s) {
+        if (s.nom.includes("Livraison") || s.nom.includes("Repas") || s.nom.includes("Course")) return "Livraison";
+        if (s.nom.includes("Ménage")) return "Maison";
+        return "Dépannage";
+      }
+
+      function filtrerEtAfficher() {
+        const mot = (document.getElementById("rechercheService")?.value || "").toLowerCase().trim();
+        const resultat = window.servicesOLMO.filter(s => {
+          const okCat = catActive === "Tout" || getCatService(s) === catActive;
+          const okMot = !mot || s.nom.toLowerCase().includes(mot) || s.desc.toLowerCase().includes(mot);
+          return okCat && okMot;
+        });
+        afficherServices(resultat);
+      }
+
+      const rechEl = document.getElementById("rechercheService");
+      if (rechEl) {
+        rechEl.addEventListener("input", filtrerEtAfficher);
+      }
+    })();
+  </script>
+  
   
   
   
