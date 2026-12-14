@@ -142,7 +142,101 @@
         alert("L'espace Client & Prestataire arrive en Phase 4 !");
       }
     }
+  </script>  <style>
+    .fond-modale { position: fixed; inset: 0; background: rgba(11,17,32,0.6); display: none; align-items: flex-end; justify-content: center; z-index: 40; }
+    .fond-modale.ouverte { display: flex; }
+    .fiche-modale { background: #fff; width: 100%; max-width: 680px; border-radius: 22px 22px 0 0; padding: 20px; max-height: 90vh; overflow-y: auto; }
+    .entete-modale { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; border-bottom: 1px solid var(--bordure); padding-bottom: 10px; }
+    .btn-fermer { background: #F1F5F9; border: none; width: 32px; height: 32px; border-radius: 50%; font-weight: bold; cursor: pointer; }
+    .champ-groupe { margin-bottom: 11px; }
+    .champ-groupe label { display: block; font-size: 0.82rem; font-weight: 700; margin-bottom: 4px; color: var(--sombre); }
+    .champ-groupe input, .champ-groupe textarea { width: 100%; padding: 10px 12px; border: 1.5px solid var(--bordure); border-radius: 10px; font-size: 0.94rem; background: #F8FAFC; }
+    .btn-valider { width: 100%; padding: 13px; border: none; border-radius: 12px; background: var(--degrade); color: #fff; font-size: 1rem; font-weight: 700; cursor: pointer; margin-top: 6px; }
+  </style>
+
+  <div class="fond-modale" id="modaleCommande">
+    <div class="fiche-modale">
+      <div class="entete-modale">
+        <h3 id="titreModaleService" style="font-size:1.05rem; color:var(--sombre);">Commander</h3>
+        <button class="btn-fermer" onclick="fermerModale()">✕</button>
+      </div>
+      <form id="formCommande">
+        <div class="champ-groupe">
+          <label>Votre nom</label>
+          <input type="text" id="cmdNom" required placeholder="Ex. Paul Ondo" />
+        </div>
+        <div class="champ-groupe">
+          <label>Téléphone (WhatsApp / Appel)</label>
+          <input type="tel" id="cmdTel" required placeholder="Ex. +241 07 00 00 00" />
+        </div>
+        <div id="champsDynamiques"></div>
+        <div class="champ-groupe">
+          <label>Détails ou repère</label>
+          <textarea id="cmdDetails" rows="2" placeholder="Précisez votre besoin ou un point de repère..."></textarea>
+        </div>
+        <button type="submit" class="btn-valider">Confirmer la demande</button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    let serviceEnCours = "";
+    const CLE_CMD = "olmo_commandes_v1";
+
+    function lireCommandes() {
+      try { return JSON.parse(localStorage.getItem(CLE_CMD)) || []; } catch { return []; }
+    }
+
+    function majBadgeCommandes() {
+      const nb = lireCommandes().length;
+      const badge = document.getElementById("compteurCmd");
+      if (badge) { badge.textContent = nb; badge.style.display = nb > 0 ? "inline-block" : "none"; }
+    }
+
+    choisirService = function(nomService) {
+      serviceEnCours = nomService;
+      document.getElementById("titreModaleService").textContent = "Demander : " + nomService;
+      const zone = document.getElementById("champsDynamiques");
+      const estTrajet = nomService.includes("Livraison") || nomService.includes("Course") || nomService.includes("Repas");
+
+      zone.innerHTML = estTrajet
+        ? `<div class="champ-groupe"><label>Lieu de départ / Récupération</label><input type="text" id="cmdLieu1" required placeholder="Ex. Quartier Louis..." /></div>
+           <div class="champ-groupe"><label>Destination / Livraison</label><input type="text" id="cmdLieu2" required placeholder="Ex. Akanda..." /></div>`
+        : `<div class="champ-groupe"><label>Adresse / Quartier d'intervention</label><input type="text" id="cmdLieu1" required placeholder="Ex. Glass, près de..." /></div>`;
+
+      document.getElementById("modaleCommande").classList.add("ouverte");
+    };
+
+    function fermerModale() {
+      document.getElementById("modaleCommande").classList.remove("ouverte");
+    }
+
+    document.getElementById("formCommande").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const l1 = document.getElementById("cmdLieu1").value.trim();
+      const l2El = document.getElementById("cmdLieu2");
+      const adresse = l2El ? `De ${l1} → Vers ${l2El.value.trim()}` : l1;
+
+      const liste = lireCommandes();
+      liste.unshift({
+        id: "OLMO-" + Math.floor(1000 + Math.random() * 9000),
+        service: serviceEnCours,
+        nom: document.getElementById("cmdNom").value.trim(),
+        tel: document.getElementById("cmdTel").value.trim(),
+        adresse,
+        details: document.getElementById("cmdDetails").value.trim(),
+        statut: "En attente"
+      });
+      localStorage.setItem(CLE_CMD, JSON.stringify(liste));
+      majBadgeCommandes();
+      e.target.reset();
+      fermerModale();
+      alert("Demande enregistrée ! Cliquez sur 'Commandes' en bas après le Bloc 2C pour la suivre.");
+    });
+
+    majBadgeCommandes();
   </script>
+  
   
   
   
