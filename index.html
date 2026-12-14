@@ -510,7 +510,46 @@
         rechEl.addEventListener("input", filtrerEtAfficher);
       }
     })();
+  </script>  <script>
+    (function enrichirCatalogueOlmo() {
+      if (!Array.isArray(window.servicesOLMO)) return;
+
+      const nouveauxServices = [
+        { id: "demenagement", nom: "Déménagement", icone: "📦", desc: "Camionnette et équipe pour vos déménagements", cat: "Livraison" },
+        { id: "bricolage", nom: "Bricolage & Montage", icone: "🛠️", desc: "Montage de meubles et petits travaux", cat: "Maison" },
+        { id: "beaute", nom: "Coiffure & Beauté", icone: "💇🏾‍♀️", desc: "Coiffure, barbier et soins à domicile", cat: "Bien-être" },
+        { id: "cours", nom: "Soutien Scolaire", icone: "📚", desc: "Professeurs particuliers tous niveaux", cat: "Éducation" }
+      ];
+
+      nouveauxServices.forEach(ns => {
+        if (!window.servicesOLMO.some(s => s.id === ns.id)) {
+          window.servicesOLMO.push(ns);
+        }
+      });
+
+      const barre = document.getElementById("barreCategoriesOlmo");
+      if (barre) {
+        ["Bien-être", "Éducation"].forEach(cat => {
+          if (![...barre.children].some(b => b.textContent === cat)) {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "puce-cat";
+            btn.textContent = cat;
+            btn.onclick = () => {
+              barre.querySelectorAll(".puce-cat").forEach(b => b.classList.remove("active"));
+              btn.classList.add("active");
+              const res = window.servicesOLMO.filter(s => s.cat === cat);
+              afficherServices(res);
+            };
+            barre.appendChild(btn);
+          }
+        });
+      }
+
+      afficherServices(window.servicesOLMO);
+    })();
   </script>
+  
   
   
   
