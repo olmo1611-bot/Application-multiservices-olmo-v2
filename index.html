@@ -804,7 +804,57 @@
         infos.appendChild(span);
       });
     };
+        </script>  <script>
+    const CLE_DISPATCH_TEL = "olmo_dispatch_tel_v1";
+
+    const majFlotteAvantTel = majTableauFlotte;
+    majTableauFlotte = function() {
+      majFlotteAvantTel();
+      const bloc = document.getElementById("blocTableauFlotte");
+      if (!bloc || document.getElementById("zoneTelDispatch")) return;
+
+      const telActuel = localStorage.getItem(CLE_DISPATCH_TEL) || "";
+      const div = document.createElement("div");
+      div.id = "zoneTelDispatch";
+      div.style.marginBottom = "10px";
+      div.innerHTML = `
+        <label style="display:block; font-size:0.78rem; font-weight:700; margin-bottom:4px; color:var(--sombre);">Numéro WhatsApp du livreur / dispatch</label>
+        <div style="display:flex; gap:6px;">
+          <input type="tel" id="inputTelDispatch" value="${telActuel}" placeholder="Ex. +241 07 00 00 00" style="flex:1; padding:8px 10px; border:1px solid var(--bordure); border-radius:8px; font-size:0.85rem;" />
+          <button type="button" class="btn-petit" style="flex:0 0 auto; padding:8px 12px;" onclick="sauverTelDispatch()">OK</button>
+        </div>
+      `;
+      const btnDispatch = bloc.querySelector("button.btn-valider");
+      if (btnDispatch) bloc.insertBefore(div, btnDispatch);
+    };
+
+    function sauverTelDispatch() {
+      const val = (document.getElementById("inputTelDispatch")?.value || "").trim();
+      localStorage.setItem(CLE_DISPATCH_TEL, val);
+      alert("Numéro de dispatch enregistré !");
+    }
+
+    dispatcherDerniereMission = function() {
+      const liste = lireCommandes();
+      if (liste.length === 0) {
+        alert("Aucune mission à dispatcher pour le moment.");
+        return;
+      }
+      const cmd = liste[0];
+      const telLivreur = (localStorage.getItem(CLE_DISPATCH_TEL) || "").replace(/[^\d]/g, "");
+      const msg = encodeURIComponent(
+        `🚀 MISSION OLMO (#${cmd.id})\n` +
+        `Service : ${cmd.service}\n` +
+        `Client : ${cmd.nom} (${cmd.tel})\n` +
+        `Lieu : ${cmd.adresse}\n` +
+        (cmd.promo ? `Promo : ${cmd.promo}\n` : "") +
+        (cmd.details ? `Détails : ${cmd.details}` : "")
+      );
+      const url = telLivreur ? `https://wa.me/${telLivreur}?text=${msg}` : `https://wa.me/?text=${msg}`;
+      window.open(url, "_blank", "noopener");
+    };
         </script>
+
 
 
 
