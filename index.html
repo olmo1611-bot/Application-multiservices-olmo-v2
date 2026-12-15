@@ -646,7 +646,50 @@
       });
     };
   </script></body>
-</html>
+</html>  <script>
+    function copierFicheCommande(id) {
+      const cmd = lireCommandes().find(c => c.id === id);
+      if (!cmd) return;
+
+      const texte =
+        `🚀 NOUVELLE MISSION OLMO (#${cmd.id})\n` +
+        `• Service : ${cmd.service}\n` +
+        `• Client : ${cmd.nom} (${cmd.tel})\n` +
+        `• Lieu : ${cmd.adresse}\n` +
+        (cmd.details ? `• Détails : ${cmd.details}\n` : "") +
+        `• Statut : ${cmd.statut}`;
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(texte).then(() => {
+          alert("Fiche commande copiée ! Tu peux la coller sur WhatsApp.");
+        }).catch(() => alert(texte));
+      } else {
+        alert(texte);
+      }
+    }
+
+    const renduAvantCopie = afficherListeCommandes;
+    afficherListeCommandes = function() {
+      renduAvantCopie();
+      const commandes = lireCommandes();
+      const cartes = document.querySelectorAll("#listeCommandes .carte-cmd");
+
+      cartes.forEach((carte, i) => {
+        const cmd = commandes[i];
+        if (!cmd || carte.querySelector(".btn-copier-fiche")) return;
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "btn-petit btn-copier-fiche";
+        btn.style.width = "100%";
+        btn.style.marginTop = "8px";
+        btn.textContent = "Copier la fiche mission 📋";
+        btn.onclick = () => copierFicheCommande(cmd.id);
+        carte.appendChild(btn);
+      });
+    };
+</script>
+
 
   
   
