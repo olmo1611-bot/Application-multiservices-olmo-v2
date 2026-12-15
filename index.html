@@ -688,7 +688,59 @@
         carte.appendChild(btn);
       });
     };
-</script>
+</script>  <script>
+    function majTableauFlotte() {
+      const zone = document.getElementById("zoneProfil");
+      if (!zone) return;
+
+      let bloc = document.getElementById("blocTableauFlotte");
+      if (!bloc) {
+        bloc = document.createElement("div");
+        bloc.className = "carte-profil";
+        bloc.id = "blocTableauFlotte";
+        zone.appendChild(bloc);
+      }
+
+      const liste = lireCommandes();
+      const attente = liste.filter(c => c.statut === "En attente").length;
+      const encours = liste.filter(c => c.statut === "En cours").length;
+      const terminees = liste.filter(c => c.statut === "Terminée").length;
+
+      bloc.innerHTML = `
+        <h3 style="font-size:1rem; margin-bottom:8px; color:var(--sombre);">Tableau de bord Flotte OLMO 🛵</h3>
+        <div style="display:flex; gap:6px; margin-bottom:10px; text-align:center;">
+          <div style="flex:1; background:#FEF3C7; padding:8px; border-radius:10px; font-size:0.78rem;"><strong>${attente}</strong><br>En attente</div>
+          <div style="flex:1; background:#DBEAFE; padding:8px; border-radius:10px; font-size:0.78rem;"><strong>${encours}</strong><br>En cours</div>
+          <div style="flex:1; background:#DCFCE7; padding:8px; border-radius:10px; font-size:0.78rem;"><strong>${terminees}</strong><br>Terminées</div>
+        </div>
+        <button type="button" class="btn-valider" style="font-size:0.88rem; padding:11px;" onclick="dispatcherDerniereMission()">Dispatcher la dernière mission 🚀</button>
+      `;
+    }
+
+    function dispatcherDerniereMission() {
+      const liste = lireCommandes();
+      if (liste.length === 0) {
+        alert("Aucune mission à dispatcher pour le moment.");
+        return;
+      }
+      const cmd = liste[0];
+      const msg = encodeURIComponent(
+        `🚀 MISSION OLMO (#${cmd.id})\n` +
+        `Service : ${cmd.service}\n` +
+        `Client : ${cmd.nom} (${cmd.tel})\n` +
+        `Lieu : ${cmd.adresse}\n` +
+        (cmd.details ? `Détails : ${cmd.details}` : "")
+      );
+      window.open("https://wa.me/?text=" + msg, "_blank", "noopener");
+    }
+
+    const chargerProfilAvantFlotte = chargerProfil;
+    chargerProfil = function() {
+      chargerProfilAvantFlotte();
+      majTableauFlotte();
+    };
+        </script>
+
 
 
   
