@@ -739,7 +739,73 @@
       chargerProfilAvantFlotte();
       majTableauFlotte();
     };
+        </script>  <script>
+    (function ajouterChampPromoOlmo() {
+      const form = document.getElementById("formCommande");
+      const btnValider = form?.querySelector('button[type="submit"]');
+      if (!form || !btnValider || document.getElementById("cmdPromo")) return;
+
+      const blocPromo = document.createElement("div");
+      blocPromo.className = "champ-groupe";
+      blocPromo.innerHTML = `
+        <label>Code promo (optionnel)</label>
+        <input type="text" id="cmdPromo" placeholder="Ex. OLMO10 ou BIENVENUE" />
+        <small id="statutPromo" style="display:block; margin-top:4px; font-weight:700; color:var(--rose);"></small>
+      `;
+      form.insertBefore(blocPromo, btnValider);
+
+      const inputPromo = document.getElementById("cmdPromo");
+      const statutPromo = document.getElementById("statutPromo");
+
+      inputPromo.addEventListener("input", () => {
+        const code = inputPromo.value.trim().toUpperCase();
+        if (code === "OLMO10" || code === "BIENVENUE") {
+          statutPromo.textContent = "✅ Code valide : avantage de lancement appliqué !";
+        } else if (code.length > 0) {
+          statutPromo.textContent = "Code non reconnu (essayez OLMO10)";
+        } else {
+          statutPromo.textContent = "";
+        }
+      });
+
+      const ancienSubmit = form.onsubmit;
+      form.addEventListener("submit", () => {
+        const code = inputPromo.value.trim().toUpperCase();
+        if (code === "OLMO10" || code === "BIENVENUE") {
+          setTimeout(() => {
+            const liste = lireCommandes();
+            if (liste.length > 0) {
+              liste[0].promo = code;
+              localStorage.setItem(CLE_CMD, JSON.stringify(liste));
+              if (typeof afficherListeCommandes === "function") afficherListeCommandes();
+            }
+          }, 50);
+        }
+        statutPromo.textContent = "";
+      });
+    })();
+
+    const renduAvantPromo = afficherListeCommandes;
+    afficherListeCommandes = function() {
+      renduAvantPromo();
+      const commandes = lireCommandes();
+      const cartes = document.querySelectorAll("#listeCommandes .carte-cmd");
+
+      cartes.forEach((carte, i) => {
+        const cmd = commandes[i];
+        const infos = carte.querySelector(".cmd-infos");
+        if (!cmd || !cmd.promo || !infos || infos.querySelector(".badge-promo-cmd")) return;
+
+        const span = document.createElement("span");
+        span.className = "badge-promo-cmd";
+        span.style.color = "#15803D";
+        span.style.fontWeight = "700";
+        span.textContent = `🎟️ Code promo : ${cmd.promo}`;
+        infos.appendChild(span);
+      });
+    };
         </script>
+
 
 
 
