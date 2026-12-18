@@ -853,7 +853,148 @@
       const url = telLivreur ? `https://wa.me/${telLivreur}?text=${msg}` : `https://wa.me/?text=${msg}`;
       window.open(url, "_blank", "noopener");
     };
-        </script>
+        </script>  <script>
+    const CLE_CLOUD_CFG = "olmo_supabase_cfg_v1";
+
+    function lireConfigCloud() {
+      try { return JSON.parse(localStorage.getItem(CLE_CLOUD_CFG)) || {}; } catch { return {}; }
+    }
+
+    function cloudActif() {
+      const cfg = lireConfigCloud();
+      return Boolean(cfg.url && cfg.key);
+    }
+
+    async function requeteCloud(chemin, methode = "GET", corps = null) {
+      const { url, key } = lireConfigCloud();
+      if (!url || !key) return null;
+      const base = url.replace(/\/+$/, "");
+      const headers = {
+        apikey: key,
+        Authorization: "Bearer " + key,
+        "Content-Type": "application/json",
+        Prefer: "return=representation"
+      };
+      const res = await fetch(`${base}/rest/v1/${chemin}`, {
+        method: methode,
+        headers,
+        body: corps ? JSON.stringify(corps) : null
+      });
+      if (!res.ok) throw new Error("Erreur Cloud");
+      return res.json();
+    }
+
+    async function synchroniserDepuisCloud() {
+      if (!cloudActif()) return;
+      try {
+        const distantes = await requeteCloud("commandes_olmo?select=*&order=created_at.desc");
+        if (Array.isArray(distantes)) {
+          localStorage.setItem(CLE_CMD, JSON.stringify(distantes));
+          majBadgeCommandes();
+          if (document.getElementById("zoneCommandes")?.classList.contains("visible")) {
+            afficherListeCommandes();
+          }
+          if (document.getElementById("zoneProfil")?.classList.contains("visible") && typeof majTableauFlotte === "function") {
+            majTableauFlotte();
+          }
+        }
+      } catch {}
+    }
+
+    document.getElementById("formCommande")?.addEventListener("submit", () => {
+      setTimeout(async () => {
+        if (!cloudActif()) return;
+        const liste = lireCommandes();
+        if (liste.length === 0) return;
+        const c = liste[0];
+        try {
+          await requeteCloud("commandes_olmo", "POST", {
+            id: c.id,
+            service: c.service,
+            nom: c.nom,
+            tel: c.tel,
+            adresse: c.adresse,
+            details: c.details || "",
+            promo: c.promo || "",
+            statut: c.statut || "En attente",
+            note: c.note || 0
+          });
+        } catch {}
+      }, 150);
+    });
+
+    const avancerLocal = avancerStatut;
+    avancerStatut = function(id) {
+      avancerLocal(id);
+      if (!cloudActif()) return;
+      const cmd = lireCommandes().find(c => c.id === id);
+      if (cmd) requeteCloud(`commandes_olmo?id=eq.${encodeURIComponent(id)}`, "PATCH", { statut: cmd.statut }).catch(() => {});
+    };
+
+    const supprimerLocal = supprimerCommande;
+    supprimerCommande = function(id) {
+      supprimerLocal(id);
+      if (!cloudActif()) return;
+      requeteCloud(`commandes_olmo?id=eq.${encodeURIComponent(id)}`, "DELETE").catch(() => {});
+    };
+
+    const noterLocal = noterCommande;
+    noterCommande = function(id, note) {
+      noterLocal(id, note);
+      if (!cloudActif()) return;
+      requeteCloud(`commandes_olmo?id=eq.${encodeURIComponent(id)}`, "PATCH", { note }).catch(() => {});
+    };
+
+    function afficherCarteCloudProfil() {
+      const zone = document.getElementById("zoneProfil");
+      if (!zone) return;
+      let carte = document.getElementById("carteCloudOlmo");
+      if (!carte) {
+        carte = document.createElement("div");
+        carte.className = "carte-profil";
+        carte.id = "carteCloudOlmo";
+        zone.appendChild(carte);
+      }
+      const cfg = lireConfigCloud();
+      const etat = cloudActif()
+        ? `<span style="color:#15803D;font-weight:700;">🟢 Synchronisation en ligne active</span>`
+        : `<span style="color:var(--gris);">⚪ Mode local (hors-ligne)</span>`;
+
+      carte.innerHTML = `
+        <h3 style="font-size:1rem; margin-bottom:4px; color:var(--sombre);">Synchronisation Cloud ☁️</h3>
+        <div style="font-size:0.8rem; margin-bottom:10px;">${etat}</div>
+        <div class="champ-groupe">
+          <label>Supabase Project URL</label>
+          <input type="url" id="cloudUrl" value="${cfg.url || ""}" placeholder="https://xxxx.supabase.co" />
+        </div>
+        <div class="champ-groupe">
+          <label>Supabase Anon Public Key</label>
+          <input type="text" id="cloudKey" value="${cfg.key || ""}" placeholder="eyJhbGciOi..." />
+        </div>
+        <button type="button" class="btn-valider" onclick="sauverConfigCloud()">Activer la synchronisation en ligne</button>
+      `;
+    }
+
+    async function sauverConfigCloud() {
+      const url = (document.getElementById("cloudUrl")?.value || "").trim();
+      const key = (document.getElementById("cloudKey")?.value || "").trim();
+      localStorage.setItem(CLE_CLOUD_CFG, JSON.stringify({ url, key }));
+      await synchroniserDepuisCloud();
+      afficherCarteCloudProfil();
+      alert(url && key ? "☁️ Synchronisation Cloud activée !" : "Configuration effacée (retour en mode local).");
+    }
+
+    const chargerProfilAvantCloud = chargerProfil;
+    chargerProfil = function() {
+      chargerProfilAvantCloud();
+      afficherCarteCloudProfil();
+      synchroniserDepuisCloud();
+    };
+
+    synchroniserDepuisCloud();
+    setInterval(synchroniserDepuisCloud, 8000);
+  </script>
+
 
 
 
