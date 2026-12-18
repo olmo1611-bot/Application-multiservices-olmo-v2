@@ -993,7 +993,22 @@
 
     synchroniserDepuisCloud();
     setInterval(synchroniserDepuisCloud, 8000);
+  </script>  <script>
+    (function activerCloudOlmo() {
+      const URL_SUPABASE = "https://cvbjrxtsfovfalqpghds.supabase.co";
+      const CLE_SUPABASE = "sb_publishable_sHPYEZhuGnbyZVdw2MOMsg_bSpyE_cp";
+
+      localStorage.setItem(CLE_CLOUD_CFG, JSON.stringify({
+        url: URL_SUPABASE,
+        key: CLE_SUPABASE
+      }));
+
+      if (typeof synchroniserDepuisCloud === "function") {
+        synchroniserDepuisCloud();
+      }
+    })();
   </script>
+
 
 
 
