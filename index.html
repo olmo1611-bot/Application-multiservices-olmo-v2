@@ -1142,7 +1142,100 @@
         infos.appendChild(lien);
       });
     };
+  </script>  <script>
+    (function ajouterCalculateurTarifOlmo() {
+      const form = document.getElementById("formCommande");
+      const selectService = document.getElementById("cmdService");
+      const btnValider = form?.querySelector('button[type="submit"]');
+      if (!form || !selectService || !btnValider || document.getElementById("blocTarifOlmo")) return;
+
+      const blocTarif = document.createElement("div");
+      blocTarif.id = "blocTarifOlmo";
+      blocTarif.style.cssText = "background:#F8FAFC;border:1px solid var(--bordure);border-radius:12px;padding:10px 12px;margin-bottom:10px;font-size:0.86rem;";
+      blocTarif.innerHTML = `
+        <div style="display:flex;justify-content:space-between;gap:8px;">
+          <span>Estimation service :</span>
+          <strong id="olmoPrixBase">1 500 FCFA</strong>
+        </div>
+        <div style="display:flex;justify-content:space-between;gap:8px;margin-top:4px;color:#15803D;">
+          <span>Remise promo :</span>
+          <strong id="olmoRemise">0 FCFA</strong>
+        </div>
+        <hr style="border:none;border-top:1px solid var(--bordure);margin:6px 0;" />
+        <div style="display:flex;justify-content:space-between;gap:8px;font-size:0.96rem;color:var(--sombre);">
+          <span>Total estimé :</span>
+          <strong id="olmoTotalEstime">1 500 FCFA</strong>
+        </div>
+      `;
+      form.insertBefore(blocTarif, btnValider);
+
+      function estimerBase(texteService) {
+        const s = (texteService || "").toLowerCase();
+        if (s.includes("livraison") || s.includes("express") || s.includes("colis")) return 1500;
+        if (s.includes("ménage") || s.includes("nettoyage")) return 8000;
+        if (s.includes("réparation") || s.includes("plomberie") || s.includes("électricité")) return 5000;
+        return 3000;
+      }
+
+      function formaterFcfa(n) {
+        return Math.max(0, Math.round(n)).toLocaleString("fr-FR") + " FCFA";
+      }
+
+      function majEstimation() {
+        const base = estimerBase(selectService.value);
+        const code = (document.getElementById("cmdPromo")?.value || "").trim().toUpperCase();
+        const remise = (code === "OLMO10" || code === "BIENVENUE") ? Math.round(base * 0.1) : 0;
+        const total = base - remise;
+
+        document.getElementById("olmoPrixBase").textContent = formaterFcfa(base);
+        document.getElementById("olmoRemise").textContent = "-" + formaterFcfa(remise);
+        document.getElementById("olmoTotalEstime").textContent = formaterFcfa(total);
+      }
+
+      selectService.addEventListener("change", majEstimation);
+      document.getElementById("cmdPromo")?.addEventListener("input", majEstimation);
+      form.addEventListener("submit", () => {
+        const base = estimerBase(selectService.value);
+        const code = (document.getElementById("cmdPromo")?.value || "").trim().toUpperCase();
+        const remise = (code === "OLMO10" || code === "BIENVENUE") ? Math.round(base * 0.1) : 0;
+        const total = base - remise;
+
+        setTimeout(() => {
+          const liste = lireCommandes();
+          if (liste.length > 0) {
+            liste[0].montant_estime = total;
+            localStorage.setItem(CLE_CMD, JSON.stringify(liste));
+            if (typeof afficherListeCommandes === "function") afficherListeCommandes();
+          }
+        }, 80);
+        setTimeout(majEstimation, 120);
+      });
+
+      majEstimation();
+    })();
+
+    const renduAvantTarif = afficherListeCommandes;
+    afficherListeCommandes = function() {
+      renduAvantTarif();
+      const commandes = lireCommandes();
+      const cartes = document.querySelectorAll("#listeCommandes .carte-cmd");
+
+      cartes.forEach((carte, i) => {
+        const cmd = commandes[i];
+        const infos = carte.querySelector(".cmd-infos");
+        if (!cmd || !infos || carte.querySelector(".badge-tarif-olmo")) return;
+
+        const montant = typeof cmd.montant_estime === "number" ? cmd.montant_estime : 1500;
+        const span = document.createElement("span");
+        span.className = "badge-tarif-olmo";
+        span.style.fontWeight = "700";
+        span.style.color = "#0B1120";
+        span.textContent = `💰 Estimé : ${montant.toLocaleString("fr-FR")} FCFA`;
+        infos.appendChild(span);
+      });
+    };
   </script>
+
 
 
 
